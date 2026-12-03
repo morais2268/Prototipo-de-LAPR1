@@ -3,1552 +3,916 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyHub ISEP · Apontamentos & Exames</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            isep: {
-              orange: '#E85D04',
-              terracotta: '#D94E1F',
-              amber: '#F48C06',
-              light: '#FFF7ED',
-              soft: '#FFEDD5',
-              dark: '#1E293B',
-              slate: '#0F172A'
-            }
-          },
-          boxShadow: {
-            'phone': '0 25px 60px -15px rgba(15, 23, 42, 0.35), 0 0 0 12px #1E293B, 0 0 0 14px #334155',
-            'card': '0 2px 10px rgba(30, 41, 59, 0.04)',
-            'nav': '0 -4px 20px rgba(15, 23, 42, 0.06)'
-          }
-        }
-      }
-    }
-  </script>
-
-  <style>
-    /* Custom Scrollbar for smooth mobile feel inside the device frame */
-    .app-scroll::-webkit-scrollbar {
-      width: 4px;
-    }
-    .app-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .app-scroll::-webkit-scrollbar-thumb {
-      background: rgba(232, 93, 4, 0.25);
-      border-radius: 9999px;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Subtle animations */
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    .animate-screen {
-      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes popScale {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.18); }
-      100% { transform: scale(1); }
-    }
-    .animate-pop {
-      animation: popScale 0.25s ease-out;
-    }
-
-    /* Background pattern for desktop showcase */
-    body {
-      background-color: #F1F5F9;
-      background-image: 
-        radial-gradient(at 15% 15%, rgba(232, 93, 4, 0.10) 0px, transparent 45%),
-        radial-gradient(at 85% 85%, rgba(244, 140, 6, 0.12) 0px, transparent 50%);
-    }
-
-    /* Fullscreen mode toggle on desktop */
-    body.expanded-mode #device-shell {
-      max-width: 100%;
-      width: 100%;
-      height: 100dvh;
-      border-radius: 0;
-      box-shadow: none;
-    }
-    body.expanded-mode #desktop-header,
-    body.expanded-mode #device-notch,
-    body.expanded-mode #device-home-indicator {
-      display: none !important;
-    }
-  </style>
+  <title>StudyHub ISEP — Protótipo Interativo</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-0 sm:p-4 md:p-6 text-slate-800 antialiased selection:bg-orange-200 selection:text-orange-900">
+<body>
 
-  <!-- Desktop Showcase Top Controls (Hidden on real mobile screens) -->
-  <div id="desktop-header" class="hidden sm:flex items-center justify-between w-full max-w-[420px] mb-3 px-1">
-    <div class="flex items-center gap-2">
-      <span class="inline-flex h-2.5 w-2.5 rounded-full bg-isep-orange animate-pulse"></span>
-      <span class="text-xs font-semibold text-slate-600 tracking-tight">Protótipo Interativo · ISEP Porto</span>
-    </div>
-    <div class="flex items-center gap-2">
-      <button onclick="quickJumpLogin()" id="btn-quick-demo" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-isep-orange hover:border-orange-300 transition shadow-sm">
-        Saltar Login
-      </button>
-      <button onclick="toggleExpandMode()" id="btn-expand" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-isep-orange hover:border-orange-300 transition shadow-sm flex items-center gap-1" title="Alternar vista telemóvel / ecrã inteiro">
-        <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
-        <span>Expandir</span>
-      </button>
+  <!-- Barra de controlo para visualizar no GitHub Pages -->
+  <div class="demo-toolbar" id="demoToolbar">
+    <span class="demo-badge">StudyHub ISEP · Laranja ISEP</span>
+    <div class="demo-actions">
+      <button type="button" class="btn-demo" id="btnToggleWidth">Expandir</button>
+      <button type="button" class="btn-demo" id="btnQuickEnter">Saltar Login</button>
     </div>
   </div>
 
-  <!-- Smartphone Frame Container -->
-  <main id="device-shell" class="relative w-full sm:w-[400px] h-[100dvh] sm:h-[812px] bg-[#F8FAFC] sm:rounded-[44px] sm:shadow-phone flex flex-col overflow-hidden transition-all duration-300">
+  <main class="app-frame" id="appFrame">
 
-    <!-- iOS/Mobile Status Bar -->
-    <div id="device-notch" class="hidden sm:flex items-center justify-between px-7 pt-3 pb-1.5 bg-transparent z-30 select-none shrink-0">
-      <span class="text-xs font-bold text-slate-800">09:41</span>
-      <div class="w-24 h-5 bg-isep-dark rounded-full flex items-center justify-end px-2">
-        <div class="w-2 h-2 rounded-full bg-slate-700 border border-slate-600"></div>
-      </div>
-      <div class="flex items-center gap-1.5 text-slate-800">
-        <i data-lucide="signal" class="w-3.5 h-3.5"></i>
-        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
-        <i data-lucide="battery-full" class="w-4 h-4"></i>
-      </div>
-    </div>
-
-    <!-- Global Toast Notification -->
-    <div id="toast-container" class="pointer-events-none fixed sm:absolute top-4 sm:top-12 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[350px] flex flex-col gap-2"></div>
-
-    <!-- ==================== SCREEN 1: LOGIN / BOAS-VINDAS ==================== -->
-    <section id="screen-login" class="flex-1 flex flex-col justify-between px-6 py-8 overflow-y-auto app-scroll bg-gradient-to-b from-[#FFF7ED] via-white to-[#F8FAFC]">
-      <div class="mt-2">
-        <!-- Brand Logo -->
-        <div class="flex items-center gap-3 mb-7">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-isep-orange via-isep-terracotta to-isep-amber flex items-center justify-center text-white font-extrabold text-xl tracking-tight shadow-lg shadow-orange-500/30">
-            SH
-          </div>
+    <!-- 1. LOGIN / BOAS-VINDAS -->
+    <section class="screen login-screen active" id="screen-login">
+      <div>
+        <div class="brand-header">
+          <div class="brand-logo">SH</div>
           <div>
-            <span class="text-xl font-extrabold text-isep-dark tracking-tight block leading-none">StudyHub <span class="text-isep-orange">ISEP</span></span>
-            <span class="text-[11px] font-medium text-slate-500">Comunidade Académica</span>
+            <div class="brand-name">StudyHub ISEP</div>
+            <div class="brand-sub">Comunidade Académica</div>
           </div>
         </div>
 
-        <!-- Hero Headline -->
-        <h1 class="text-[28px] leading-[1.18] font-extrabold text-isep-dark tracking-tight mb-3.5">
-          Os melhores apontamentos do <span class="text-transparent bg-clip-text bg-gradient-to-r from-isep-orange to-isep-amber">ISEP</span>, num só sítio.
-        </h1>
-        <p class="text-sm text-slate-600 leading-relaxed mb-7">
-          Exames, resumos e fichas organizados por curso e unidade curricular, validados pelos colegas.
-        </p>
-
-        <!-- Login Form -->
-        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
-          <div>
-            <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1.5">E-mail institucional</label>
-            <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <i data-lucide="mail" class="w-4 h-4"></i>
-              </div>
-              <input
-                type="email"
-                id="login-email"
-                value="1240891@isep.ipp.pt"
-                placeholder="o-teu-numero@isep.ipp.pt"
-                required
-                class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-isep-orange focus:ring-2 focus:ring-orange-500/20 transition shadow-sm"
-              />
-            </div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="login-pass" class="block text-xs font-semibold text-slate-700">Palavra-passe</label>
-              <button type="button" onclick="showToast('Link de recuperação enviado para o teu e-mail ISEP.', 'info')" class="text-[11px] font-semibold text-isep-orange hover:underline">
-                Esqueceste-te?
-              </button>
-            </div>
-            <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <i data-lucide="lock" class="w-4 h-4"></i>
-              </div>
-              <input
-                type="password"
-                id="login-pass"
-                value="••••••••••••"
-                placeholder="••••••••"
-                required
-                class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-isep-orange focus:ring-2 focus:ring-orange-500/20 transition shadow-sm"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            class="w-full py-3.5 px-5 mt-2 rounded-2xl bg-gradient-to-r from-isep-orange to-isep-terracotta hover:from-isep-terracotta hover:to-isep-orange text-white font-bold text-sm shadow-lg shadow-orange-500/30 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <span>Entrar</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
-        </form>
+        <div class="hero-block" style="margin-top: 26px;">
+          <h1>Os melhores apontamentos do ISEP, num só sítio.</h1>
+          <p>Exames, resumos e fichas organizados por curso e unidade curricular, validados pelos colegas.</p>
+          <div class="turma-pill">Turma 1DA · LAPR1 · Licenciatura em Engenharia Informática</div>
+        </div>
       </div>
 
-      <!-- Footer Info & Course Badge -->
-      <div class="pt-6 mt-4 border-t border-slate-200/70 text-center space-y-3">
-        <p class="text-xs text-slate-500 flex items-center justify-center gap-1.5">
-          <i data-lucide="shield-check" class="w-4 h-4 text-isep-orange shrink-0"></i>
-          <span>100% gratuito para todos os alunos com e-mail do ISEP.</span>
-        </p>
-        <div class="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-50 border border-orange-200/80 text-[11px] font-semibold text-isep-terracotta">
-          <span>Turma 1DA</span>
-          <span>·</span>
-          <span>LAPR1</span>
-          <span>·</span>
-          <span>Licenciatura em Engenharia Informática</span>
+      <form class="login-card" id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">E-mail institucional</label>
+          <input
+            type="email"
+            id="loginEmail"
+            class="form-control"
+            placeholder="o-teu-numero@isep.ipp.pt"
+            value="1240000@isep.ipp.pt"
+            required
+          />
         </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Palavra-passe</label>
+          <input
+            type="password"
+            id="loginPassword"
+            class="form-control"
+            placeholder="••••••••"
+            value="123456"
+            required
+          />
+        </div>
+
+        <div class="error-msg" id="loginError"></div>
+        <button type="submit" class="btn-primary">Entrar</button>
+      </form>
+
+      <div class="login-footer-note">
+        100% gratuito para todos os alunos com e-mail do ISEP.
       </div>
     </section>
 
-    <!-- ==================== INTERNAL APP VIEWS CONTAINER ==================== -->
-    <div id="app-main" class="hidden flex-1 flex flex-col overflow-hidden">
+    <!-- 2. INÍCIO -->
+    <section class="screen" id="screen-home">
+      <div class="top-bar">
+        <div>
+          <div class="greeting-sub">Olá, Diogo</div>
+          <h2 class="greeting-title">StudyHub ISEP</h2>
+        </div>
+        <span class="brand-mini">SH · 1.º Ano</span>
+      </div>
 
-      <!-- SCREEN 2: INÍCIO -->
-      <section id="screen-home" class="app-view flex-1 overflow-y-auto app-scroll px-5 pt-4 pb-24 animate-screen">
-        <!-- Header -->
-        <header class="flex items-center justify-between mb-5">
-          <div>
-            <p class="text-xs font-semibold text-isep-orange uppercase tracking-wider mb-0.5">StudyHub ISEP</p>
-            <h1 class="text-2xl font-extrabold text-isep-dark tracking-tight">Olá, Diogo 👋</h1>
-          </div>
-          <button onclick="navigateTo('profile')" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-isep-orange to-isep-dark text-white font-bold text-sm flex items-center justify-center shadow-md shadow-orange-500/20 hover:scale-105 transition" title="Ver Perfil">
-            DM
-          </button>
-        </header>
+      <div class="chip-row" id="homeCategoryChips">
+        <button type="button" class="chip active" data-cat="Todos">Todos</button>
+        <button type="button" class="chip" data-cat="Exames">Exames</button>
+        <button type="button" class="chip" data-cat="Resumos">Resumos</button>
+        <button type="button" class="chip" data-cat="Fichas">Fichas</button>
+      </div>
 
-        <!-- Highlight Banner -->
-        <div class="p-4 rounded-2xl bg-gradient-to-r from-isep-dark to-slate-800 text-white mb-5 relative overflow-hidden shadow-md">
-          <div class="relative z-10 flex items-center justify-between">
-            <div>
-              <span class="inline-block px-2 py-0.5 rounded-md bg-isep-orange text-[10px] font-bold uppercase tracking-wider mb-1.5">Época de Exames</span>
-              <h2 class="text-sm font-bold leading-snug">Prepara-te para as frequências do 1.º ano!</h2>
-              <p class="text-[11px] text-slate-300 mt-0.5">Explora resoluções verificadas por colegas.</p>
-            </div>
-            <button onclick="navigateTo('explore')" class="shrink-0 ml-3 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold backdrop-blur-sm transition">
-              Explorar
-            </button>
-          </div>
-          <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-isep-orange/25 blur-xl"></div>
+      <div class="section-heading">Mais votados esta semana</div>
+      <div class="resource-list" id="homeFeedList"></div>
+    </section>
+
+    <!-- 3. EXPLORAR -->
+    <section class="screen" id="screen-explore">
+      <div class="top-bar">
+        <h2 class="greeting-title">Explorar</h2>
+        <span class="brand-mini">Eng. Informática</span>
+      </div>
+
+      <div class="filter-panel">
+        <input
+          type="search"
+          id="exploreSearch"
+          class="form-control"
+          placeholder="Pesquisar exames, resumos, fichas..."
+        />
+
+        <div class="filter-grid">
+          <select id="filterYear" class="form-control">
+            <option value="Todos">Ano: Todos</option>
+            <option value="1.º ano">1.º ano</option>
+            <option value="2.º ano">2.º ano</option>
+            <option value="3.º ano">3.º ano</option>
+          </select>
+
+          <select id="filterUC" class="form-control">
+            <option value="Todas">UC: Todas</option>
+            <option value="Análise Matemática">Análise Matemática</option>
+            <option value="Programação em Java">Programação em Java</option>
+            <option value="Álgebra Linear">Álgebra Linear</option>
+          </select>
         </div>
 
-        <!-- Horizontal Filter Pills -->
-        <div id="home-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 mb-5">
-          <button onclick="setHomeFilter('Todos')" data-filter="Todos" class="home-pill px-4 py-2 rounded-xl text-xs font-bold bg-isep-orange text-white shadow-sm shadow-orange-500/25 transition shrink-0">
-            Todos
-          </button>
-          <button onclick="setHomeFilter('Exame')" data-filter="Exame" class="home-pill px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-orange-300 transition shrink-0">
-            Exames
-          </button>
-          <button onclick="setHomeFilter('Resumo')" data-filter="Resumo" class="home-pill px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-orange-300 transition shrink-0">
-            Resumos
-          </button>
-          <button onclick="setHomeFilter('Ficha')" data-filter="Ficha" class="home-pill px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-orange-300 transition shrink-0">
-            Fichas
-          </button>
+        <div class="chip-row" id="exploreTypeChips">
+          <button type="button" class="chip active" data-type="Todos">Todos</button>
+          <button type="button" class="chip" data-type="Exame">Exames</button>
+          <button type="button" class="chip" data-type="Resumo">Resumos</button>
+          <button type="button" class="chip" data-type="Ficha">Fichas</button>
+          <button type="button" class="chip" data-type="Apontamentos">Apontamentos</button>
         </div>
+      </div>
 
-        <!-- Section Header -->
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-extrabold text-isep-dark flex items-center gap-1.5">
-            <i data-lucide="flame" class="w-4 h-4 text-isep-orange fill-isep-orange"></i>
-            <span>Mais votados esta semana</span>
-          </h2>
-          <span id="home-count-badge" class="text-[11px] font-semibold text-slate-400">4 materiais</span>
-        </div>
+      <div class="results-bar">
+        <span id="exploreCount">0 resultados</span>
+        <select id="sortSelect" class="form-control" style="width: auto; padding: 6px 10px; font-size: 0.78rem;">
+          <option value="votes">Ordenar: mais votados</option>
+          <option value="recent">Mais recentes</option>
+        </select>
+      </div>
 
-        <!-- Dynamic Feed List -->
-        <div id="home-feed-list" class="space-y-3.5">
-          <!-- Cards rendered by JS -->
-        </div>
-      </section>
+      <div class="resource-list" id="exploreList"></div>
+    </section>
 
-      <!-- SCREEN 3: EXPLORAR -->
-      <section id="screen-explore" class="app-view hidden flex-1 overflow-y-auto app-scroll px-5 pt-4 pb-24 animate-screen">
-        <!-- Header -->
-        <div class="flex items-center justify-between mb-4">
-          <h1 class="text-2xl font-extrabold text-isep-dark tracking-tight">Explorar</h1>
-          <span class="px-3 py-1 rounded-full bg-orange-100 text-isep-terracotta text-xs font-bold border border-orange-200">
-            Eng. Informática
-          </span>
-        </div>
+    <!-- 4. DETALHE DO DOCUMENTO -->
+    <section class="screen" id="screen-detail">
+      <button type="button" class="back-btn" id="btnBackFromDetail">← Voltar</button>
+      <div id="detailContent"></div>
+    </section>
 
-        <!-- Search Input -->
-        <div class="relative mb-4">
-          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-            <i data-lucide="search" class="w-4 h-4"></i>
-          </div>
+    <!-- 5. PARTILHAR RECURSO -->
+    <section class="screen" id="screen-share">
+      <div class="top-bar">
+        <h2 class="greeting-title">Partilhar recurso</h2>
+        <button type="button" class="btn-secondary" data-nav="home">✕</button>
+      </div>
+
+      <form class="filter-panel" id="shareForm">
+        <div class="form-group">
+          <label for="shareTitle">Título</label>
           <input
             type="text"
-            id="explore-search"
-            oninput="renderExplore()"
-            placeholder="Pesquisar exames, resumos, fichas..."
-            class="w-full pl-10 pr-9 py-3 bg-white border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-isep-orange focus:ring-2 focus:ring-orange-500/20 transition shadow-sm"
+            id="shareTitle"
+            class="form-control"
+            placeholder="Ex.: Resumo do capítulo 4"
+            required
           />
-          <button id="clear-search-btn" onclick="clearExploreSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
-            <i data-lucide="x-circle" class="w-4 h-4"></i>
-          </button>
         </div>
 
-        <!-- Filter Groups -->
-        <div class="space-y-3 mb-4 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-card">
-          <!-- Ano -->
-          <div>
-            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Ano</span>
-            <div class="flex flex-wrap gap-1.5" id="filter-year-group">
-              <button onclick="toggleExploreFilter('year', '1.º ano')" data-val="1.º ano" class="exp-filter-year px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 transition">1.º ano</button>
-              <button onclick="toggleExploreFilter('year', '2.º ano')" data-val="2.º ano" class="exp-filter-year px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 transition">2.º ano</button>
-              <button onclick="toggleExploreFilter('year', '3.º ano')" data-val="3.º ano" class="exp-filter-year px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 transition">3.º ano</button>
+        <div class="upload-box">
+          <label for="shareFile" style="cursor: pointer; display: block;">
+            <strong>Escolher ficheiro</strong>
+            <div style="font-size: 0.76rem; color: var(--isep-muted); margin-top: 3px;">
+              PDF, DOCX ou imagem
             </div>
-          </div>
-
-          <!-- Unidade Curricular -->
-          <div>
-            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Unidade curricular</span>
-            <div class="flex flex-wrap gap-1.5" id="filter-subject-group">
-              <button onclick="toggleExploreFilter('subject', 'Análise Matemática')" data-val="Análise Matemática" class="exp-filter-subject px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 transition">Análise Matemática</button>
-              <button onclick="toggleExploreFilter('subject', 'Programação em Java')" data-val="Programação em Java" class="exp-filter-subject px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 transition">Programação em Java</button>
-              <button onclick="toggleExploreFilter('subject', 'Álgebra Linear')" data-val="Álgebra Linear" class="exp-filter-subject px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 transition">Álgebra Linear</button>
-            </div>
-          </div>
-
-          <!-- Tipo de Material -->
-          <div>
-            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Tipo de material</span>
-            <div class="flex flex-wrap gap-1.5" id="filter-type-group">
-              <button onclick="toggleExploreFilter('type', 'Exame')" data-val="Exame" class="exp-filter-type px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 transition">Exames</button>
-              <button onclick="toggleExploreFilter('type', 'Resumo')" data-val="Resumo" class="exp-filter-type px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 transition">Resumos</button>
-              <button onclick="toggleExploreFilter('type', 'Ficha')" data-val="Ficha" class="exp-filter-type px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 transition">Fichas</button>
-              <button onclick="toggleExploreFilter('type', 'Apontamentos')" data-val="Apontamentos" class="exp-filter-type px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 transition">Apontamentos</button>
-            </div>
-          </div>
+          </label>
+          <input type="file" id="shareFile" accept=".pdf,.doc,.docx,image/*" style="margin-top: 8px; font-size: 0.78rem;" />
         </div>
 
-        <!-- Results Counter & Sort -->
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center gap-2">
-            <span id="explore-results-count" class="text-xs font-extrabold text-isep-dark">3 resultados</span>
-            <button id="reset-filters-btn" onclick="resetExploreFilters()" class="hidden text-[11px] font-semibold text-isep-orange hover:underline">
-              Limpar filtros
-            </button>
+        <div class="filter-grid">
+          <div class="form-group">
+            <label for="shareYear">Ano</label>
+            <select id="shareYear" class="form-control">
+              <option value="1.º ano">1.º ano</option>
+              <option value="2.º ano">2.º ano</option>
+              <option value="3.º ano">3.º ano</option>
+            </select>
           </div>
-          <div class="flex items-center gap-1">
-            <span class="text-[11px] text-slate-500">Ordenar:</span>
-            <select id="explore-sort" onchange="renderExplore()" class="text-xs font-bold text-isep-dark bg-transparent focus:outline-none cursor-pointer">
-              <option value="votes">mais votados</option>
-              <option value="recent">mais recentes</option>
+
+          <div class="form-group">
+            <label for="shareType">Tipo de material</label>
+            <select id="shareType" class="form-control">
+              <option value="Exame">Exame</option>
+              <option value="Resumo">Resumo</option>
+              <option value="Ficha">Ficha</option>
+              <option value="Apontamentos">Apontamentos</option>
             </select>
           </div>
         </div>
 
-        <!-- Filtered Results -->
-        <div id="explore-results-list" class="space-y-3">
-          <!-- Rendered dynamically -->
-        </div>
-      </section>
-
-      <!-- SCREEN 4: DETALHE DO DOCUMENTO -->
-      <section id="screen-detail" class="app-view hidden flex-1 overflow-y-auto app-scroll px-5 pt-4 pb-24 animate-screen">
-        <!-- Back Navigation -->
-        <div class="flex items-center justify-between mb-4">
-          <button onclick="goBackFromDetail()" class="inline-flex items-center gap-2 text-sm font-bold text-isep-dark hover:text-isep-orange transition py-1">
-            <span class="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-sm">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            </span>
-            <span>Documento</span>
-          </button>
-          <button onclick="openPdfModal()" class="text-xs font-semibold text-isep-orange bg-orange-50 hover:bg-orange-100 px-3 py-1.5 rounded-xl border border-orange-200 transition flex items-center gap-1.5">
-            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-            <span>Ler PDF</span>
-          </button>
+        <div class="form-group">
+          <label for="shareUC">Unidade curricular</label>
+          <select id="shareUC" class="form-control">
+            <option value="Programação em Java">Programação em Java</option>
+            <option value="Análise Matemática">Análise Matemática</option>
+            <option value="Álgebra Linear">Álgebra Linear</option>
+          </select>
         </div>
 
-        <!-- Simulated PDF Document Preview Card -->
-        <div onclick="openPdfModal()" class="group cursor-pointer bg-white rounded-3xl border border-slate-200/90 p-5 mb-4 shadow-card hover:border-orange-300 transition relative overflow-hidden">
-          <div class="flex items-center justify-between mb-3">
-            <div class="h-3.5 w-36 rounded-full bg-gradient-to-r from-isep-orange to-isep-amber"></div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500 group-hover:bg-orange-100 group-hover:text-isep-orange transition">Pré-visualização</span>
-          </div>
-          <div class="space-y-2.5">
-            <div class="h-2.5 w-full rounded-full bg-slate-200/80"></div>
-            <div class="h-2.5 w-[92%] rounded-full bg-slate-200/80"></div>
-            <div class="h-2.5 w-[96%] rounded-full bg-slate-200/80"></div>
-            <div class="h-2.5 w-[65%] rounded-full bg-orange-200/70"></div>
-            <div class="h-2.5 w-[88%] rounded-full bg-slate-200/80"></div>
-            <div class="h-2.5 w-[74%] rounded-full bg-slate-200/80"></div>
-          </div>
-          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-            <span id="detail-preview-filename" class="font-medium truncate">resolucao_exame_2025.pdf</span>
-            <span class="text-isep-orange font-semibold group-hover:translate-x-0.5 transition">Abrir leitor →</span>
-          </div>
+        <div class="form-group">
+          <label for="shareDesc">Descrição curta (opcional)</label>
+          <input
+            type="text"
+            id="shareDesc"
+            class="form-control"
+            placeholder="Ex.: Notas principais e exercícios resolvidos"
+          />
         </div>
 
-        <!-- Interactive Action Bar -->
-        <div class="flex items-center gap-2.5 mb-5">
-          <button id="detail-vote-btn" onclick="toggleDetailVote()" class="flex-1 py-3 px-4 rounded-2xl border-2 border-isep-dark bg-white text-isep-dark font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-sm">
-            <i data-lucide="arrow-up" class="w-4 h-4"></i>
-            <span id="detail-vote-text">42 votos</span>
-          </button>
+        <button type="submit" class="btn-primary">Publicar</button>
 
-          <button id="detail-save-btn" onclick="toggleDetailSave()" class="flex-1 py-3 px-4 rounded-2xl border border-slate-200 bg-white text-isep-dark font-bold text-xs flex items-center justify-center gap-2 hover:border-orange-300 transition active:scale-95 shadow-sm">
-            <i data-lucide="bookmark" class="w-4 h-4"></i>
-            <span id="detail-save-text">Guardar</span>
-          </button>
-
-          <button onclick="simulateDownload()" class="w-12 h-11 rounded-2xl border border-slate-200 bg-white text-isep-dark hover:bg-orange-50 hover:text-isep-orange hover:border-orange-300 flex items-center justify-center transition active:scale-95 shadow-sm shrink-0" title="Transferir PDF">
-            <i data-lucide="download" class="w-4 h-4"></i>
-          </button>
+        <div class="helper-box">
+          Visível apenas para alunos com e-mail do ISEP. Os colegas vão poder votar e comentar.
         </div>
+      </form>
+    </section>
 
-        <!-- Document Metadata -->
-        <div class="bg-white rounded-3xl p-4 border border-slate-100 shadow-card mb-5">
-          <div class="flex flex-wrap items-center gap-1.5 mb-2.5" id="detail-tags">
-            <!-- Tags injected by JS -->
-          </div>
-          <h2 id="detail-title" class="text-lg font-extrabold text-isep-dark leading-snug mb-1.5">
-            Resolução do exame de 2025 – época normal
-          </h2>
-          <p id="detail-desc" class="text-xs text-slate-600 leading-relaxed mb-3.5">
-            Resolução passo a passo de todos os grupos do exame normal, incluindo derivadas parciais, integrais duplos e séries numéricas.
-          </p>
-          <div class="flex items-center gap-2.5 pt-3 border-t border-slate-100">
-            <div id="detail-author-avatar" class="w-8 h-8 rounded-xl bg-orange-100 text-isep-terracotta font-bold text-xs flex items-center justify-center shrink-0">
-              IR
-            </div>
-            <div class="text-[11px] text-slate-500 leading-tight">
-              <p id="detail-meta-line" class="font-semibold text-slate-700">Partilhado por Inês R. há 2 dias</p>
-              <p id="detail-file-info" class="text-slate-400 mt-0.5">PDF · 12 páginas · Validado por colegas</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Comments Section -->
+    <!-- 6. A MINHA BIBLIOTECA -->
+    <section class="screen" id="screen-library">
+      <div class="top-bar">
         <div>
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-extrabold text-isep-dark flex items-center gap-2">
-              <span>Comentários</span>
-              <span id="detail-comments-count" class="px-2 py-0.5 rounded-full bg-orange-100 text-isep-orange text-xs font-bold">2</span>
-            </h3>
-          </div>
-
-          <div id="detail-comments-list" class="space-y-2.5 mb-4">
-            <!-- Comments rendered dynamically -->
-          </div>
-
-          <!-- New Comment Input -->
-          <form onsubmit="addComment(event)" class="flex items-center gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 focus-within:border-isep-orange shadow-sm">
-            <input
-              type="text"
-              id="new-comment-input"
-              placeholder="Escreve um comentário..."
-              class="flex-1 px-3 py-2 text-xs text-slate-800 placeholder-slate-400 bg-transparent focus:outline-none"
-            />
-            <button type="submit" class="p-2.5 rounded-xl bg-isep-orange hover:bg-isep-terracotta text-white transition shrink-0" title="Enviar comentário">
-              <i data-lucide="send" class="w-3.5 h-3.5"></i>
-            </button>
-          </form>
-        </div>
-      </section>
-
-      <!-- SCREEN 5: PARTILHAR RECURSO -->
-      <section id="screen-share" class="app-view hidden flex-1 overflow-y-auto app-scroll px-5 pt-4 pb-24 animate-screen">
-        <!-- Header -->
-        <div class="flex items-center justify-between mb-5">
-          <div class="flex items-center gap-2.5">
-            <button onclick="navigateTo('home')" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-isep-orange transition shadow-sm">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-            <h1 class="text-xl font-extrabold text-isep-dark tracking-tight">Partilhar recurso</h1>
-          </div>
-          <span class="text-[11px] font-bold text-isep-orange bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-200">+15 pts ISEP</span>
-        </div>
-
-        <form id="share-form" onsubmit="handlePublishResource(event)" class="space-y-4">
-          <!-- File Dropzone -->
-          <div>
-            <label for="share-file-input" class="block cursor-pointer group">
-              <div id="dropzone-box" class="border-2 border-dashed border-orange-300 bg-orange-50/60 group-hover:bg-orange-50 group-hover:border-isep-orange rounded-3xl p-6 text-center transition">
-                <div class="w-12 h-12 rounded-2xl bg-white text-isep-orange shadow-sm flex items-center justify-center mx-auto mb-2.5 group-hover:scale-105 transition">
-                  <i data-lucide="upload-cloud" class="w-6 h-6"></i>
-                </div>
-                <p id="selected-file-label" class="text-sm font-bold text-isep-dark">Escolher ficheiro</p>
-                <p id="selected-file-sub" class="text-xs text-slate-500 mt-0.5">PDF, DOCX ou imagem (máx. 25 MB)</p>
-              </div>
-            </label>
-            <input type="file" id="share-file-input" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" onchange="handleFileSelect(event)" class="hidden" />
-          </div>
-
-          <!-- Title -->
-          <div>
-            <label for="share-title" class="block text-xs font-bold text-slate-700 mb-1.5">Título</label>
-            <input
-              type="text"
-              id="share-title"
-              required
-              placeholder="Ex.: Resumo do capítulo 4"
-              class="w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-isep-orange focus:ring-2 focus:ring-orange-500/20 transition"
-            />
-          </div>
-
-          <!-- Unidade Curricular -->
-          <div>
-            <label for="share-subject" class="block text-xs font-bold text-slate-700 mb-1.5">Unidade curricular</label>
-            <div class="relative">
-              <select id="share-subject" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-medium text-slate-800 focus:outline-none focus:border-isep-orange appearance-none">
-                <option value="Programação em Java">Programação em Java</option>
-                <option value="Análise Matemática">Análise Matemática</option>
-                <option value="Álgebra Linear">Álgebra Linear</option>
-                <option value="LAPR1">LAPR1 - Laboratório/Projeto I</option>
-              </select>
-              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            </div>
-          </div>
-
-          <!-- Ano Selector -->
-          <div>
-            <span class="block text-xs font-bold text-slate-700 mb-1.5">Ano</span>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" onclick="selectShareYear('1.º ano')" data-year="1.º ano" class="share-year-btn py-2.5 rounded-xl text-xs font-bold bg-isep-orange text-white shadow-sm transition">1.º ano</button>
-              <button type="button" onclick="selectShareYear('2.º ano')" data-year="2.º ano" class="share-year-btn py-2.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 transition">2.º ano</button>
-              <button type="button" onclick="selectShareYear('3.º ano')" data-year="3.º ano" class="share-year-btn py-2.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 transition">3.º ano</button>
-            </div>
-          </div>
-
-          <!-- Tipo de Material Selector -->
-          <div>
-            <span class="block text-xs font-bold text-slate-700 mb-1.5">Tipo de material</span>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="selectShareType('Exame')" data-type="Exame" class="share-type-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 transition">Exame</button>
-              <button type="button" onclick="selectShareType('Resumo')" data-type="Resumo" class="share-type-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-isep-orange text-white shadow-sm transition">Resumo</button>
-              <button type="button" onclick="selectShareType('Ficha')" data-type="Ficha" class="share-type-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 transition">Ficha</button>
-              <button type="button" onclick="selectShareType('Apontamentos')" data-type="Apontamentos" class="share-type-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 transition">Apontamentos</button>
-            </div>
-          </div>
-
-          <!-- Submit Button -->
-          <button
-            type="submit"
-            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-isep-orange to-isep-terracotta hover:from-isep-terracotta hover:to-isep-orange text-white font-bold text-sm shadow-lg shadow-orange-500/30 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <i data-lucide="send" class="w-4 h-4"></i>
-            <span>Publicar</span>
-          </button>
-
-          <p class="text-[11px] text-slate-500 text-center leading-relaxed px-2">
-            Visível apenas para alunos com e-mail do ISEP. Os colegas vão poder votar e comentar.
-          </p>
-        </form>
-      </section>
-
-      <!-- SCREEN 6: A MINHA BIBLIOTECA -->
-      <section id="screen-library" class="app-view hidden flex-1 overflow-y-auto app-scroll px-5 pt-4 pb-24 animate-screen">
-        <!-- Header -->
-        <div class="mb-5">
-          <h1 class="text-2xl font-extrabold text-isep-dark tracking-tight">A minha biblioteca</h1>
-          <p class="text-xs text-slate-500 mt-1">Os teus materiais guardados, organizados por cadeira</p>
-        </div>
-
-        <!-- 2x2 Folder Grid -->
-        <div class="grid grid-cols-2 gap-3 mb-6">
-          <button onclick="filterExploreBySubject('Programação em Java')" class="text-left bg-white p-4 rounded-3xl border border-slate-100 shadow-card hover:border-orange-300 transition group">
-            <div class="w-10 h-10 rounded-2xl bg-orange-100 text-isep-orange flex items-center justify-center mb-3 group-hover:scale-105 transition">
-              <i data-lucide="code-2" class="w-5 h-5"></i>
-            </div>
-            <h3 class="text-sm font-extrabold text-isep-dark leading-snug">Programação em Java</h3>
-            <p class="text-xs font-semibold text-isep-orange mt-1">5 recursos</p>
-          </button>
-
-          <button onclick="filterExploreBySubject('Análise Matemática')" class="text-left bg-white p-4 rounded-3xl border border-slate-100 shadow-card hover:border-orange-300 transition group">
-            <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
-              <i data-lucide="sigma" class="w-5 h-5"></i>
-            </div>
-            <h3 class="text-sm font-extrabold text-isep-dark leading-snug">Análise Matemática</h3>
-            <p class="text-xs font-semibold text-amber-700 mt-1">4 recursos</p>
-          </button>
-
-          <button onclick="filterExploreBySubject('Álgebra Linear')" class="text-left bg-white p-4 rounded-3xl border border-slate-100 shadow-card hover:border-orange-300 transition group">
-            <div class="w-10 h-10 rounded-2xl bg-slate-100 text-isep-dark flex items-center justify-center mb-3 group-hover:scale-105 transition">
-              <i data-lucide="grid-3x3" class="w-5 h-5"></i>
-            </div>
-            <h3 class="text-sm font-extrabold text-isep-dark leading-snug">Álgebra Linear</h3>
-            <p class="text-xs font-semibold text-slate-500 mt-1">3 recursos</p>
-          </button>
-
-          <button onclick="filterExploreBySubject('Álgebra Linear')" class="text-left bg-white p-4 rounded-3xl border border-slate-100 shadow-card hover:border-orange-300 transition group">
-            <div class="w-10 h-10 rounded-2xl bg-orange-50 text-isep-terracotta flex items-center justify-center mb-3 group-hover:scale-105 transition">
-              <i data-lucide="folder-kanban" class="w-5 h-5"></i>
-            </div>
-            <h3 class="text-sm font-extrabold text-isep-dark leading-snug">Matrizes e equações matriciais</h3>
-            <p class="text-xs font-semibold text-isep-terracotta mt-1">2 recursos</p>
-          </button>
-        </div>
-
-        <!-- Saved Recently -->
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-extrabold text-isep-dark">Guardados recentemente</h2>
-          <span id="library-saved-count" class="text-xs font-bold text-isep-orange">3 itens</span>
-        </div>
-
-        <div id="library-saved-list" class="space-y-3">
-          <!-- Rendered dynamically -->
-        </div>
-      </section>
-
-      <!-- SCREEN 7: PERFIL -->
-      <section id="screen-profile" class="app-view hidden flex-1 overflow-y-auto app-scroll px-5 pt-5 pb-24 animate-screen">
-        <!-- Profile Identity -->
-        <div class="flex flex-col items-center text-center mb-6">
-          <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-isep-orange via-isep-terracotta to-isep-dark text-white font-extrabold text-2xl flex items-center justify-center shadow-lg shadow-orange-500/25 mb-3">
-            DM
-          </div>
-          <h1 class="text-xl font-extrabold text-isep-dark tracking-tight">Diogo Morais</h1>
-          <p class="text-xs font-semibold text-slate-500 mt-1">Eng. Informática · 1.º ano · Turma 1DA</p>
-          <span class="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-[11px] font-bold text-isep-terracotta">
-            <i data-lucide="award" class="w-3.5 h-3.5"></i>
-            <span>Contribuidor Top 5% ISEP</span>
-          </span>
-        </div>
-
-        <!-- Stats Card -->
-        <div class="grid grid-cols-3 gap-2 p-4 rounded-3xl bg-gradient-to-br from-isep-dark to-slate-800 text-white shadow-lg mb-6">
-          <div class="text-center border-r border-slate-700/80">
-            <span id="stat-shared" class="block text-xl font-extrabold text-isep-amber">6</span>
-            <span class="text-[11px] text-slate-300 font-medium">Partilhados</span>
-          </div>
-          <div class="text-center border-r border-slate-700/80">
-            <span id="stat-votes" class="block text-xl font-extrabold text-white">132</span>
-            <span class="text-[11px] text-slate-300 font-medium">Votos recebidos</span>
-          </div>
-          <div class="text-center">
-            <span id="stat-saved" class="block text-xl font-extrabold text-isep-orange">14</span>
-            <span class="text-[11px] text-slate-300 font-medium">Guardados</span>
-          </div>
-        </div>
-
-        <!-- My Contributions -->
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-extrabold text-isep-dark">Os meus contributos</h2>
-          <button onclick="navigateTo('share')" class="text-xs font-bold text-isep-orange hover:underline">+ Novo</button>
-        </div>
-
-        <div id="profile-contributions-list" class="space-y-3 mb-7">
-          <!-- Rendered dynamically -->
-        </div>
-
-        <!-- Logout Button -->
-        <button onclick="handleLogout()" class="w-full py-3.5 px-4 rounded-2xl bg-white border border-red-200 text-red-600 hover:bg-red-50 font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
-          <i data-lucide="log-out" class="w-4 h-4"></i>
-          <span>Terminar sessão</span>
-        </button>
-      </section>
-
-      <!-- PERSISTENT BOTTOM NAVIGATION BAR -->
-      <nav id="bottom-nav" class="bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-2 flex items-center justify-around shadow-nav z-30 shrink-0">
-        <button onclick="navigateTo('home')" data-nav="home" class="nav-item flex flex-col items-center justify-center w-14 py-1 text-isep-orange transition">
-          <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
-          <span class="text-[10px] font-bold">Início</span>
-        </button>
-
-        <button onclick="navigateTo('explore')" data-nav="explore" class="nav-item flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-700 transition">
-          <i data-lucide="compass" class="w-5 h-5 mb-0.5"></i>
-          <span class="text-[10px] font-semibold">Explorar</span>
-        </button>
-
-        <!-- Central Highlighted Share Button -->
-        <button onclick="navigateTo('share')" data-nav="share" class="nav-item flex flex-col items-center justify-center -mt-5 transition group">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-isep-orange to-isep-terracotta text-white flex items-center justify-center shadow-lg shadow-orange-500/35 group-hover:scale-105 group-active:scale-95 transition">
-            <i data-lucide="plus" class="w-6 h-6"></i>
-          </div>
-          <span class="text-[10px] font-bold text-slate-600 mt-1">Partilhar</span>
-        </button>
-
-        <button onclick="navigateTo('library')" data-nav="library" class="nav-item flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-700 transition">
-          <i data-lucide="bookmark" class="w-5 h-5 mb-0.5"></i>
-          <span class="text-[10px] font-semibold">Biblioteca</span>
-        </button>
-
-        <button onclick="navigateTo('profile')" data-nav="profile" class="nav-item flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-700 transition">
-          <i data-lucide="user" class="w-5 h-5 mb-0.5"></i>
-          <span class="text-[10px] font-semibold">Perfil</span>
-        </button>
-      </nav>
-    </div>
-
-    <!-- Simulated PDF Full Reader Modal -->
-    <div id="pdf-modal" class="hidden fixed sm:absolute inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-3">
-      <div class="bg-white w-full max-w-[370px] rounded-3xl overflow-hidden shadow-2xl animate-screen flex flex-col max-h-[85%]">
-        <div class="px-4 py-3 bg-isep-dark text-white flex items-center justify-between">
-          <div class="flex items-center gap-2 truncate">
-            <span class="px-2 py-0.5 rounded bg-isep-orange text-[10px] font-bold">PDF</span>
-            <span id="modal-pdf-title" class="text-xs font-bold truncate">Documento ISEP</span>
-          </div>
-          <button onclick="closePdfModal()" class="p-1 rounded-lg hover:bg-white/10 transition">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-        <div class="p-5 overflow-y-auto space-y-4 bg-slate-50 text-xs text-slate-700 leading-relaxed">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-            <p class="text-[10px] font-bold text-isep-orange uppercase mb-1">Instituto Superior de Engenharia do Porto</p>
-            <h4 id="modal-doc-heading" class="font-extrabold text-sm text-isep-dark mb-2">Resolução Comentada</h4>
-            <p class="mb-2"><strong>1. Enunciado & Metodologia:</strong> Para resolver este problema aplicamos os conceitos fundamentais abordados nas aulas teórico-práticas da turma 1DA.</p>
-            <div class="p-3 rounded-xl bg-orange-50/70 border border-orange-100 font-mono text-[11px] text-slate-800 my-2">
-              ∫ (2x + cos(x)) dx = x² + sin(x) + C<br/>
-              public class AlunoISEP { private int numero; }
-            </div>
-            <p><strong>2. Conclusão:</strong> Verifica-se a convergência e validação dos resultados obtidos pelos colegas.</p>
-          </div>
-        </div>
-        <div class="p-3 bg-white border-t border-slate-100 flex justify-end gap-2">
-          <button onclick="simulateDownload()" class="px-4 py-2 rounded-xl bg-isep-orange text-white text-xs font-bold flex items-center gap-1.5">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span>Transferir PDF</span>
-          </button>
-          <button onclick="closePdfModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
-            Fechar
-          </button>
+          <h2 class="greeting-title">A minha biblioteca</h2>
+          <div class="greeting-sub">Os teus materiais guardados, organizados por cadeira</div>
         </div>
       </div>
-    </div>
 
-    <!-- Home Indicator Bar (Mobile Frame Aesthetic) -->
-    <div id="device-home-indicator" class="hidden sm:flex justify-center py-1.5 bg-white shrink-0">
-      <div class="w-32 h-1 rounded-full bg-slate-300"></div>
-    </div>
+      <div class="folders-grid" id="libraryFolders"></div>
+
+      <div class="top-bar" style="margin-top: 4px;">
+        <div class="section-heading" id="librarySectionTitle">Guardados recentemente</div>
+        <button type="button" class="btn-secondary" id="btnClearFolderFilter" style="padding: 5px 10px; font-size: 0.76rem; display: none;">
+          Ver todos
+        </button>
+      </div>
+
+      <div class="resource-list" id="librarySavedList"></div>
+    </section>
+
+    <!-- 7. PERFIL -->
+    <section class="screen" id="screen-profile">
+      <div class="profile-header-card">
+        <div class="avatar-lg">DM</div>
+        <div>
+          <h2 style="font-size: 1.15rem; font-weight: 800;">Diogo Morais</h2>
+          <div style="font-size: 0.82rem; color: var(--isep-muted); margin-top: 2px;">
+            Eng. Informática · 1.º ano · Turma 1DA
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="statShared">6</div>
+          <div class="stat-label">Partilhados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statVotes">132</div>
+          <div class="stat-label">Votos recebidos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statSaved">14</div>
+          <div class="stat-label">Guardados</div>
+        </div>
+      </div>
+
+      <div class="section-heading">Os meus contributos</div>
+      <div class="resource-list" id="profileContributionsList"></div>
+
+      <button type="button" class="btn-secondary" id="btnLogout" style="width: 100%; margin-top: 6px; color: var(--danger); border-color: #fecaca;">
+        Terminar sessão
+      </button>
+    </section>
+
+    <!-- NAVEGAÇÃO INFERIOR -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button type="button" class="nav-btn active" data-nav="home">
+        <span>Início</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="explore">
+        <span>Explorar</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="share">
+        <span class="nav-plus">+</span>
+        <span>Partilhar</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="library">
+        <span>Biblioteca</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="profile">
+        <span>Perfil</span>
+      </button>
+    </nav>
   </main>
 
-  <!-- ==================== APPLICATION LOGIC (VANILLA JS) ==================== -->
+  <!-- Modal de pré-visualização do documento -->
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal-card">
+      <div class="top-bar">
+        <h3 id="modalTitle" style="font-size: 1.05rem; font-weight: 800;">Pré-visualização</h3>
+        <button type="button" class="btn-secondary" id="btnCloseModal">✕</button>
+      </div>
+      <p id="modalMeta" style="font-size: 0.82rem; color: var(--isep-muted);"></p>
+      <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 14px; font-size: 0.88rem; line-height: 1.55;">
+        Pré-visualização demonstrativa do ficheiro académico no StudyHub ISEP. Inclui enunciado, resolução passo a passo e notas de apoio para estudo em 1.DA.
+      </div>
+      <button type="button" class="btn-primary" id="btnCloseModalBottom">Fechar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
-    // Initial Dataset matching every item across all 7 prototype screens
-    const resourcesData = [
-      {
-        id: 1,
-        type: 'Exame',
-        subject: 'Análise Matemática',
-        year: '1.º ano',
-        title: 'Resolução do exame de 2025 – época normal',
-        description: 'Resolução completa e comentada de todos os exercícios da época normal de 2025, com dicas para os critérios de correção.',
-        author: 'Inês R.',
-        initials: 'IR',
-        timeAgo: 'há 2 dias',
-        timestamp: 100,
-        votes: 42,
-        voted: false,
-        saved: true,
-        isMine: false,
-        featuredHome: true,
-        format: 'PDF',
-        pages: 12,
-        fileName: 'exame_am_2025_normal_resolvido.pdf',
-        comments: [
-          { author: 'Tiago F.', initials: 'TF', text: 'A resolução do exercício 3 está muito clara, ajudou-me imenso.' },
-          { author: 'Ana L.', initials: 'AL', text: 'Obrigada por partilhares! Também tens a época de recurso?' }
-        ]
+    const state = {
+      currentScreen: "login",
+      previousScreen: "home",
+      selectedDocId: null,
+      homeCategory: "Todos",
+      exploreType: "Todos",
+      selectedFolder: null,
+      user: {
+        name: "Diogo Morais",
+        initials: "DM",
+        course: "Eng. Informática",
+        year: "1.º ano",
+        turma: "Turma 1DA",
+        sharedCount: 6,
+        receivedVotes: 132,
+        savedTotalDisplay: 14
       },
-      {
-        id: 2,
-        type: 'Resumo',
-        subject: 'Programação em Java',
-        year: '1.º ano',
-        title: 'Resumo de classes e objetos em Java',
-        description: 'Guia prático sobre encapsulamento, construtores, métodos static, herança e polimorfismo com exemplos de código.',
-        author: 'Miguel S.',
-        initials: 'MS',
-        timeAgo: 'há 4 dias',
-        timestamp: 95,
-        votes: 37,
-        voted: false,
-        saved: true,
-        isMine: false,
-        featuredHome: true,
-        format: 'PDF',
-        pages: 8,
-        fileName: 'resumo_classes_objetos_java.pdf',
-        comments: [
-          { author: 'Diogo M.', initials: 'DM', text: 'Excelente estrutura para estudar para o teste prático!' }
-        ]
-      },
-      {
-        id: 3,
-        type: 'Ficha',
-        subject: 'Álgebra Linear',
-        year: '1.º ano',
-        title: 'Ficha 3 resolvida – matrizes e equações matriciais',
-        description: 'Todos os exercícios da Ficha 3 resolvidos passo a passo: condensação de Gauss, característica e inversão de matrizes.',
-        author: 'Marta C.',
-        initials: 'MC',
-        timeAgo: 'há 1 semana',
-        timestamp: 90,
-        votes: 29,
-        voted: false,
-        saved: true,
-        isMine: false,
-        featuredHome: true,
-        format: 'PDF',
-        pages: 10,
-        fileName: 'ficha3_algebra_matrizes.pdf',
-        comments: [
-          { author: 'Rui P.', initials: 'RP', text: 'Bateu tudo certo com as soluções do professor, obrigado!' }
-        ]
-      },
-      {
-        id: 4,
-        type: 'Resumo',
-        subject: 'Álgebra Linear',
-        year: '1.º ano',
-        title: 'Equações matriciais: método e exemplos',
-        description: 'Síntese rápida das propriedades das matrizes transpostas e inversas aplicadas à resolução de equações matriciais.',
-        author: 'Rui P.',
-        initials: 'RP',
-        timeAgo: 'há 1 semana',
-        timestamp: 85,
-        votes: 24,
-        voted: false,
-        saved: false,
-        isMine: false,
-        featuredHome: true,
-        format: 'PDF',
-        pages: 5,
-        fileName: 'equacoes_matriciais_resumo.pdf',
-        comments: []
-      },
-      {
-        id: 5,
-        type: 'Resumo',
-        subject: 'Programação em Java',
-        year: '1.º ano',
-        title: 'Resumo de ficheiros e exceções em Java',
-        description: 'Leitura e escrita com Scanner e Formatter, blocos try-catch-finally e tratamento de FileNotFoundException.',
-        author: 'Ana L.',
-        initials: 'AL',
-        timeAgo: 'há 2 semanas',
-        timestamp: 80,
-        votes: 21,
-        voted: false,
-        saved: false,
-        isMine: false,
-        featuredHome: false,
-        format: 'PDF',
-        pages: 6,
-        fileName: 'ficheiros_excecoes_java.pdf',
-        comments: []
-      },
-      {
-        id: 6,
-        type: 'Resumo',
-        subject: 'Programação em Java',
-        year: '1.º ano',
-        title: 'Resumo de recursividade com exemplos',
-        description: 'Como pensar recursivamente, caso base vs passo recursivo, rastreio da pilha de chamadas e exemplos clássicos.',
-        author: 'Tiago F.',
-        initials: 'TF',
-        timeAgo: 'há 2 semanas',
-        timestamp: 75,
-        votes: 18,
-        voted: false,
-        saved: false,
-        isMine: false,
-        featuredHome: false,
-        format: 'PDF',
-        pages: 7,
-        fileName: 'recursividade_exemplos_java.pdf',
-        comments: []
-      },
-      {
-        id: 7,
-        type: 'Resumo',
-        subject: 'Programação em Java',
-        year: '1.º ano',
-        title: 'Resumo de ciclos e condições em Java',
-        description: 'Estruturas de decisão if-else, switch e ciclos for, while e do-while aplicados a exercícios de LAPR1.',
-        author: 'Diogo Morais',
-        initials: 'DM',
-        timeAgo: 'há 3 semanas',
-        timestamp: 70,
-        votes: 31,
-        voted: false,
-        saved: false,
-        isMine: true,
-        featuredHome: false,
-        format: 'PDF',
-        pages: 6,
-        fileName: 'ciclos_condicoes_java_dm.pdf',
-        comments: []
-      },
-      {
-        id: 8,
-        type: 'Ficha',
-        subject: 'Álgebra Linear',
-        year: '1.º ano',
-        title: 'Ficha 2 resolvida – matrizes',
-        description: 'Operações elementares sobre linhas, produto de matrizes e cálculo de determinantes.',
-        author: 'Diogo Morais',
-        initials: 'DM',
-        timeAgo: 'há 1 mês',
-        timestamp: 65,
-        votes: 19,
-        voted: false,
-        saved: false,
-        isMine: true,
-        featuredHome: false,
-        format: 'PDF',
-        pages: 9,
-        fileName: 'ficha2_resolvida_matrizes.pdf',
-        comments: []
-      }
-    ];
-
-    // App State
-    let currentScreen = 'login';
-    let previousScreen = 'home';
-    let homeFilter = 'Todos';
-    let currentDetailId = 1;
-
-    // Explore filters default matching Screen 3 prototype ("3 resultados" in Java Resumos 1.º ano)
-    let exploreState = {
-      year: '1.º ano',
-      subject: 'Programação em Java',
-      type: 'Resumo'
-    };
-
-    // Share form state
-    let shareState = {
-      year: '1.º ano',
-      type: 'Resumo',
-      selectedFileName: ''
-    };
-
-    // Profile stats state
-    let profileStats = {
-      shared: 6,
-      votes: 132,
-      saved: 14
-    };
-
-    // Initialize icons on load
-    document.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      syncExploreFilterUI();
-    });
-
-    // ==================== NAVIGATION & AUTH ====================
-    function handleLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
-      if (!email.includes('@')) {
-        showToast('Introduz um e-mail institucional válido (@isep.ipp.pt).', 'error');
-        return;
-      }
-      document.getElementById('screen-login').classList.add('hidden');
-      document.getElementById('app-main').classList.remove('hidden');
-      document.getElementById('btn-quick-demo').classList.add('hidden');
-      navigateTo('home');
-      showToast('Bem-vindo ao StudyHub ISEP, Diogo!', 'success');
-    }
-
-    function quickJumpLogin() {
-      document.getElementById('screen-login').classList.add('hidden');
-      document.getElementById('app-main').classList.remove('hidden');
-      document.getElementById('btn-quick-demo').classList.add('hidden');
-      navigateTo('home');
-    }
-
-    function handleLogout() {
-      document.getElementById('app-main').classList.add('hidden');
-      document.getElementById('screen-login').classList.remove('hidden');
-      document.getElementById('btn-quick-demo').classList.remove('hidden');
-      currentScreen = 'login';
-      showToast('Sessão terminada com segurança.', 'info');
-    }
-
-    function navigateTo(screenName) {
-      if (screenName !== 'detail') {
-        previousScreen = screenName;
-      }
-      currentScreen = screenName;
-
-      // Hide all views
-      document.querySelectorAll('.app-view').forEach(view => {
-        view.classList.add('hidden');
-      });
-
-      // Show target view
-      const target = document.getElementById(`screen-${screenName}`);
-      if (target) {
-        target.classList.remove('hidden');
-        target.scrollTop = 0;
-      }
-
-      // Update Bottom Nav Active State
-      document.querySelectorAll('.nav-item').forEach(btn => {
-        const navKey = btn.getAttribute('data-nav');
-        if (navKey === 'share') return; // Central button keeps gradient style
-        if (navKey === screenName || (screenName === 'detail' && navKey === previousScreen)) {
-          btn.classList.remove('text-slate-400');
-          btn.classList.add('text-isep-orange');
-        } else {
-          btn.classList.add('text-slate-400');
-          btn.classList.remove('text-isep-orange');
+      resources: [
+        {
+          id: "doc-1",
+          title: "Exame Análise Matemática 1.º ano",
+          subtitle: "Resolução do exame de 2025 – época normal",
+          uc: "Análise Matemática",
+          year: "1.º ano",
+          type: "Exame",
+          author: "Inês R.",
+          initials: "IR",
+          timeAgo: "há 2 dias",
+          fileInfo: "PDF · 12 páginas",
+          votes: 428,
+          voted: false,
+          saved: true,
+          isUserContribution: false,
+          comments: [
+            { author: "Tiago F.", text: "A resolução do exercício 3 está muito clara, ajudou-me imenso." },
+            { author: "Ana L.", text: "Obrigada por partilhares! Também tens a época de recurso?" }
+          ]
+        },
+        {
+          id: "doc-2",
+          title: "Resumo Programação em Java 1.º ano",
+          subtitle: "Resumo de classes e objetos em Java",
+          uc: "Programação em Java",
+          year: "1.º ano",
+          type: "Resumo",
+          author: "Miguel S.",
+          initials: "MS",
+          timeAgo: "há 4 dias",
+          fileInfo: "PDF · 7 páginas",
+          votes: 375,
+          voted: false,
+          saved: true,
+          isUserContribution: false,
+          comments: [
+            { author: "Diogo M.", text: "Muito útil para rever encapsulamento e construtores." }
+          ]
+        },
+        {
+          id: "doc-3",
+          title: "Ficha Álgebra Linear 1.º ano",
+          subtitle: "Ficha 3 resolvida – matrizes e equações matriciais",
+          uc: "Álgebra Linear",
+          year: "1.º ano",
+          type: "Ficha",
+          author: "Marta C.",
+          initials: "MC",
+          timeAgo: "há 1 semana",
+          fileInfo: "PDF · 9 páginas",
+          votes: 291,
+          voted: false,
+          saved: true,
+          isUserContribution: false,
+          comments: []
+        },
+        {
+          id: "doc-4",
+          title: "Resumo Álgebra Linear 1.º ano",
+          subtitle: "Equações matriciais: método e exemplos",
+          uc: "Álgebra Linear",
+          year: "1.º ano",
+          type: "Resumo",
+          author: "Rui P.",
+          initials: "RP",
+          timeAgo: "há 1 semana",
+          fileInfo: "PDF · 6 páginas",
+          votes: 243,
+          voted: false,
+          saved: false,
+          isUserContribution: false,
+          comments: []
+        },
+        {
+          id: "doc-5",
+          title: "Resumo de ficheiros e exceções em Java",
+          subtitle: "Leitura/escrita de ficheiros e blocos try-catch",
+          uc: "Programação em Java",
+          year: "1.º ano",
+          type: "Resumo",
+          author: "Ana L.",
+          initials: "AL",
+          timeAgo: "há 5 dias",
+          fileInfo: "PDF · 5 páginas",
+          votes: 21,
+          voted: false,
+          saved: false,
+          isUserContribution: false,
+          comments: []
+        },
+        {
+          id: "doc-6",
+          title: "Resumo de recursividade com exemplos",
+          subtitle: "Casos base, casos recursivos e rastreio de pilha",
+          uc: "Programação em Java",
+          year: "1.º ano",
+          type: "Resumo",
+          author: "Tiago F.",
+          initials: "TF",
+          timeAgo: "há 6 dias",
+          fileInfo: "PDF · 4 páginas",
+          votes: 18,
+          voted: false,
+          saved: false,
+          isUserContribution: false,
+          comments: []
+        },
+        {
+          id: "doc-7",
+          title: "Resumo de ciclos e condições em Java",
+          subtitle: "Estruturas if/else, switch, while e for",
+          uc: "Programação em Java",
+          year: "1.º ano",
+          type: "Resumo",
+          author: "Diogo Morais",
+          initials: "DM",
+          timeAgo: "há 3 dias",
+          fileInfo: "PDF · 6 páginas",
+          votes: 31,
+          voted: false,
+          saved: true,
+          isUserContribution: true,
+          comments: []
+        },
+        {
+          id: "doc-8",
+          title: "Ficha 2 resolvida - matrizes",
+          subtitle: "Operações com matrizes e sistemas lineares",
+          uc: "Álgebra Linear",
+          year: "1.º ano",
+          type: "Ficha",
+          author: "Diogo Morais",
+          initials: "DM",
+          timeAgo: "há 1 semana",
+          fileInfo: "PDF · 8 páginas",
+          votes: 19,
+          voted: false,
+          saved: true,
+          isUserContribution: true,
+          comments: []
         }
+      ]
+    };
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function navigateTo(screenId, docId = null) {
+      if (docId) {
+        state.selectedDocId = docId;
+      }
+      if (screenId !== state.currentScreen && screenId !== "detail") {
+        state.previousScreen = state.currentScreen;
+      } else if (screenId === "detail" && state.currentScreen !== "detail") {
+        state.previousScreen = state.currentScreen;
+      }
+
+      state.currentScreen = screenId;
+
+      document.querySelectorAll(".screen").forEach((el) => {
+        el.classList.toggle("active", el.id === `screen-${screenId}`);
       });
 
-      // Render screen-specific content
-      if (screenName === 'home') renderHomeFeed();
-      if (screenName === 'explore') renderExplore();
-      if (screenName === 'library') renderLibrary();
-      if (screenName === 'profile') renderProfile();
+      const nav = document.getElementById("bottomNav");
+      nav.classList.toggle("visible", screenId !== "login");
 
-      lucide.createIcons();
-    }
-
-    function toggleExpandMode() {
-      document.body.classList.toggle('expanded-mode');
-      const btn = document.getElementById('btn-expand');
-      const isExpanded = document.body.classList.contains('expanded-mode');
-      btn.innerHTML = isExpanded
-        ? `<i data-lucide="minimize-2" class="w-3.5 h-3.5"></i><span>Vista Telemóvel</span>`
-        : `<i data-lucide="maximize-2" class="w-3.5 h-3.5"></i><span>Expandir</span>`;
-      lucide.createIcons();
-    }
-
-    // ==================== HELPER: BADGE COLORS ====================
-    function getTypeBadgeClasses(type) {
-      switch (type) {
-        case 'Exame':
-          return 'bg-orange-100 text-isep-terracotta border-orange-200';
-        case 'Resumo':
-          return 'bg-amber-100 text-amber-800 border-amber-200';
-        case 'Ficha':
-          return 'bg-slate-800 text-white border-slate-700';
-        default:
-          return 'bg-orange-50 text-isep-orange border-orange-200';
-      }
-    }
-
-    // ==================== SCREEN 2: HOME FEED ====================
-    function setHomeFilter(filterVal) {
-      homeFilter = filterVal;
-      document.querySelectorAll('.home-pill').forEach(btn => {
-        if (btn.getAttribute('data-filter') === filterVal) {
-          btn.className = 'home-pill px-4 py-2 rounded-xl text-xs font-bold bg-isep-orange text-white shadow-sm shadow-orange-500/25 transition shrink-0';
-        } else {
-          btn.className = 'home-pill px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-orange-300 transition shrink-0';
-        }
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.nav === screenId);
       });
-      renderHomeFeed();
+
+      renderCurrentScreen();
     }
 
-    function renderHomeFeed() {
-      const container = document.getElementById('home-feed-list');
-      let items = resourcesData.filter(r => r.featuredHome || r.isNew);
-      if (homeFilter !== 'Todos') {
-        items = items.filter(r => r.type === homeFilter);
+    function toggleVote(docId, event) {
+      if (event) event.stopPropagation();
+      const doc = state.resources.find((r) => r.id === docId);
+      if (!doc) return;
+      doc.voted = !doc.voted;
+      doc.votes += doc.voted ? 1 : -1;
+      if (doc.isUserContribution) {
+        state.user.receivedVotes += doc.voted ? 1 : -1;
       }
+      renderCurrentScreen();
+      showToast(doc.voted ? "Voto registado" : "Voto removido");
+    }
 
-      document.getElementById('home-count-badge').textContent = `${items.length} ${items.length === 1 ? 'material' : 'materiais'}`;
+    function toggleSave(docId, event) {
+      if (event) event.stopPropagation();
+      const doc = state.resources.find((r) => r.id === docId);
+      if (!doc) return;
+      doc.saved = !doc.saved;
+      state.user.savedTotalDisplay += doc.saved ? 1 : -1;
+      renderCurrentScreen();
+      showToast(doc.saved ? "Guardado na biblioteca" : "Removido da biblioteca");
+    }
 
-      if (items.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-3xl p-8 text-center border border-slate-100">
-            <p class="text-sm font-bold text-slate-700">Sem materiais nesta categoria</p>
-            <p class="text-xs text-slate-400 mt-1">Experimenta selecionar "Todos" ou partilha um novo recurso.</p>
-          </div>`;
-        return;
-      }
+    function openPreviewModal(doc) {
+      document.getElementById("modalTitle").textContent = doc.title;
+      document.getElementById("modalMeta").textContent = `${doc.uc} · ${doc.year} · ${doc.fileInfo}`;
+      document.getElementById("previewModal").classList.add("open");
+    }
 
-      container.innerHTML = items.map(item => `
-        <article onclick="openDetail(${item.id})" class="bg-white rounded-3xl p-4 border border-slate-100 shadow-card hover:border-orange-300 transition cursor-pointer group">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold border ${getTypeBadgeClasses(item.type)}">${item.type}</span>
-              <span class="text-[11px] font-semibold text-slate-600">${item.subject}</span>
-              <span class="text-[11px] text-slate-400">· ${item.year}</span>
-            </div>
-            <button onclick="event.stopPropagation(); toggleCardVote(${item.id})" class="px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1 transition ${item.voted ? 'bg-isep-orange text-white shadow-sm' : 'bg-orange-50 text-isep-orange hover:bg-orange-100'}">
-              <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
-              <span>${item.votes}</span>
-            </button>
-          </div>
-
-          <h3 class="text-sm font-extrabold text-isep-dark group-hover:text-isep-orange transition leading-snug mb-3">
-            ${item.title}
-          </h3>
-
-          <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 text-[11px] text-slate-500">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-slate-100 text-isep-dark font-bold text-[10px] flex items-center justify-center">${item.initials}</span>
-              <span class="font-medium text-slate-700">${item.author}</span>
-              <span class="text-slate-400">· ${item.timeAgo}</span>
-            </div>
-            <div class="flex items-center gap-1 text-slate-400 font-semibold">
-              <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
-              <span>${item.comments.length}</span>
+    function createResourceCard(doc) {
+      const card = document.createElement("article");
+      card.className = "resource-card";
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="tag-type">${doc.type}</span>
+          <span class="tag-uc">${doc.uc} · ${doc.year}</span>
+        </div>
+        <div class="card-title">${doc.title}</div>
+        <div class="card-desc">${doc.subtitle}</div>
+        <div class="card-footer">
+          <div class="author-box">
+            <div class="avatar-circle">${doc.initials}</div>
+            <div class="author-meta">
+              <span class="author-name">${doc.author}</span> · ${doc.timeAgo}
             </div>
           </div>
-        </article>
-      `).join('');
+          <button type="button" class="vote-btn ${doc.voted ? "voted" : ""}" aria-label="Votar">
+            <span>↑</span>
+            <span>${doc.votes}</span>
+          </button>
+        </div>
+      `;
 
-      lucide.createIcons();
+      card.querySelector(".card-title").addEventListener("click", () => navigateTo("detail", doc.id));
+      card.querySelector(".card-desc").addEventListener("click", () => navigateTo("detail", doc.id));
+      card.querySelector(".vote-btn").addEventListener("click", (e) => toggleVote(doc.id, e));
+      return card;
     }
 
-    function toggleCardVote(id) {
-      const item = resourcesData.find(r => r.id === id);
-      if (!item) return;
-      item.voted = !item.voted;
-      item.votes += item.voted ? 1 : -1;
-      if (currentScreen === 'home') renderHomeFeed();
-      if (currentScreen === 'explore') renderExplore();
-      showToast(item.voted ? 'Voto registado! Obrigado pelo feedback.' : 'Voto removido.', 'info');
-    }
+    function renderHome() {
+      const listEl = document.getElementById("homeFeedList");
+      listEl.innerHTML = "";
 
-    // ==================== SCREEN 3: EXPLORAR ====================
-    function toggleExploreFilter(category, value) {
-      if (exploreState[category] === value) {
-        exploreState[category] = null; // Toggle off
-      } else {
-        exploreState[category] = value;
-      }
-      syncExploreFilterUI();
-      renderExplore();
-    }
+      const cat = state.homeCategory;
+      const filtered = state.resources
+        .filter((r) => {
+          if (cat === "Todos") return true;
+          if (cat === "Exames") return r.type === "Exame";
+          if (cat === "Resumos") return r.type === "Resumo";
+          if (cat === "Fichas") return r.type === "Ficha";
+          return true;
+        })
+        .sort((a, b) => b.votes - a.votes);
 
-    function resetExploreFilters() {
-      exploreState = { year: null, subject: null, type: null };
-      document.getElementById('explore-search').value = '';
-      syncExploreFilterUI();
-      renderExplore();
-    }
-
-    function clearExploreSearch() {
-      document.getElementById('explore-search').value = '';
-      renderExplore();
-    }
-
-    function filterExploreBySubject(subjectName) {
-      exploreState = { year: null, subject: subjectName, type: null };
-      navigateTo('explore');
-      syncExploreFilterUI();
-      renderExplore();
-    }
-
-    function syncExploreFilterUI() {
-      document.querySelectorAll('.exp-filter-year').forEach(btn => {
-        const active = btn.getAttribute('data-val') === exploreState.year;
-        btn.className = active
-          ? 'exp-filter-year px-3 py-1.5 rounded-xl text-xs font-bold bg-isep-orange text-white shadow-sm transition'
-          : 'exp-filter-year px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition';
-      });
-      document.querySelectorAll('.exp-filter-subject').forEach(btn => {
-        const active = btn.getAttribute('data-val') === exploreState.subject;
-        btn.className = active
-          ? 'exp-filter-subject px-3 py-1.5 rounded-xl text-xs font-bold bg-isep-orange text-white shadow-sm transition'
-          : 'exp-filter-subject px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition';
-      });
-      document.querySelectorAll('.exp-filter-type').forEach(btn => {
-        const active = btn.getAttribute('data-val') === exploreState.type;
-        btn.className = active
-          ? 'exp-filter-type px-3 py-1.5 rounded-xl text-xs font-bold bg-isep-orange text-white shadow-sm transition'
-          : 'exp-filter-type px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition';
-      });
+      filtered.forEach((doc) => listEl.appendChild(createResourceCard(doc)));
     }
 
     function renderExplore() {
-      const query = document.getElementById('explore-search').value.trim().toLowerCase();
-      const sortBy = document.getElementById('explore-sort').value;
-      const clearBtn = document.getElementById('clear-search-btn');
-      const resetBtn = document.getElementById('reset-filters-btn');
+      const query = document.getElementById("exploreSearch").value.trim().toLowerCase();
+      const year = document.getElementById("filterYear").value;
+      const uc = document.getElementById("filterUC").value;
+      const type = state.exploreType;
+      const sortBy = document.getElementById("sortSelect").value;
 
-      clearBtn.classList.toggle('hidden', query.length === 0);
-      const hasAnyFilter = exploreState.year || exploreState.subject || exploreState.type || query.length > 0;
-      resetBtn.classList.toggle('hidden', !hasAnyFilter);
-
-      let results = resourcesData.filter(item => {
-        const matchYear = !exploreState.year || item.year === exploreState.year;
-        const matchSubject = !exploreState.subject || item.subject === exploreState.subject;
-        const matchType = !exploreState.type || item.type === exploreState.type;
-        const matchQuery = !query ||
-          item.title.toLowerCase().includes(query) ||
-          item.subject.toLowerCase().includes(query) ||
-          item.author.toLowerCase().includes(query);
-        return matchYear && matchSubject && matchType && matchQuery;
+      let list = state.resources.filter((r) => {
+        const matchesQuery =
+          !query ||
+          r.title.toLowerCase().includes(query) ||
+          r.subtitle.toLowerCase().includes(query) ||
+          r.uc.toLowerCase().includes(query) ||
+          r.author.toLowerCase().includes(query);
+        const matchesYear = year === "Todos" || r.year === year;
+        const matchesUC = uc === "Todas" || r.uc === uc;
+        const matchesType = type === "Todos" || r.type === type;
+        return matchesQuery && matchesYear && matchesUC && matchesType;
       });
 
-      if (sortBy === 'votes') {
-        results.sort((a, b) => b.votes - a.votes);
+      if (sortBy === "votes") {
+        list.sort((a, b) => b.votes - a.votes);
       } else {
-        results.sort((a, b) => b.timestamp - a.timestamp);
+        list = [...list].reverse();
       }
 
-      document.getElementById('explore-results-count').textContent = `${results.length} ${results.length === 1 ? 'resultado' : 'resultados'}`;
-
-      const listEl = document.getElementById('explore-results-list');
-      if (results.length === 0) {
-        listEl.innerHTML = `
-          <div class="bg-white rounded-3xl p-8 text-center border border-slate-100">
-            <div class="w-12 h-12 rounded-2xl bg-orange-50 text-isep-orange flex items-center justify-center mx-auto mb-3">
-              <i data-lucide="search-x" class="w-6 h-6"></i>
-            </div>
-            <p class="text-sm font-bold text-isep-dark">Nenhum apontamento encontrado</p>
-            <p class="text-xs text-slate-500 mt-1 mb-3">Tenta remover alguns filtros ou pesquisar por outro termo.</p>
-            <button onclick="resetExploreFilters()" class="px-4 py-2 rounded-xl bg-isep-orange text-white text-xs font-bold">Mostrar todos</button>
-          </div>`;
-        lucide.createIcons();
-        return;
-      }
-
-      listEl.innerHTML = results.map(item => `
-        <article onclick="openDetail(${item.id})" class="bg-white rounded-2xl p-4 border border-slate-100 shadow-card hover:border-orange-300 transition cursor-pointer flex items-start justify-between gap-3 group">
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-1.5 mb-1">
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${getTypeBadgeClasses(item.type)}">${item.type}</span>
-              <span class="text-[11px] font-semibold text-slate-500 truncate">${item.subject}</span>
-            </div>
-            <h3 class="text-sm font-extrabold text-isep-dark group-hover:text-isep-orange transition leading-snug mb-1.5">
-              ${item.title}
-            </h3>
-            <p class="text-[11px] text-slate-500 flex items-center gap-1.5">
-              <span class="font-semibold text-slate-700">${item.author}</span>
-              <span>·</span>
-              <span>${item.year}</span>
-            </p>
-          </div>
-
-          <button onclick="event.stopPropagation(); toggleCardVote(${item.id})" class="shrink-0 px-2.5 py-2 rounded-xl text-xs font-extrabold flex flex-col items-center justify-center min-w-[46px] transition ${item.voted ? 'bg-isep-orange text-white' : 'bg-orange-50 text-isep-orange hover:bg-orange-100'}">
-            <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
-            <span>${item.votes}</span>
-          </button>
-        </article>
-      `).join('');
-
-      lucide.createIcons();
+      document.getElementById("exploreCount").textContent = `${list.length} resultado${list.length === 1 ? "" : "s"}`;
+      const container = document.getElementById("exploreList");
+      container.innerHTML = "";
+      list.forEach((doc) => container.appendChild(createResourceCard(doc)));
     }
 
-    // ==================== SCREEN 4: DETALHE DO DOCUMENTO ====================
-    function openDetail(id) {
-      currentDetailId = id;
-      const item = resourcesData.find(r => r.id === id);
-      if (!item) return;
+    function renderDetail() {
+      const doc = state.resources.find((r) => r.id === state.selectedDocId) || state.resources[0];
+      const container = document.getElementById("detailContent");
 
-      document.getElementById('detail-preview-filename').textContent = item.fileName;
-      document.getElementById('detail-title').textContent = item.title;
-      document.getElementById('detail-desc').textContent = item.description;
-      document.getElementById('detail-author-avatar').textContent = item.initials;
-      document.getElementById('detail-meta-line').textContent = `Partilhado por ${item.author} ${item.timeAgo}`;
-      document.getElementById('detail-file-info').textContent = `${item.format} · ${item.pages} páginas · Validado por colegas`;
+      const commentsHtml = doc.comments.length
+        ? doc.comments
+            .map(
+              (c) => `
+              <div class="comment-item">
+                <div class="comment-author">${c.author}</div>
+                <div class="comment-text">${c.text}</div>
+              </div>
+            `
+            )
+            .join("")
+        : `<div style="font-size: 0.82rem; color: var(--isep-muted);">Ainda não há comentários. Sê o primeiro a comentar.</div>`;
 
-      document.getElementById('detail-tags').innerHTML = `
-        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold border ${getTypeBadgeClasses(item.type)}">${item.type}</span>
-        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700">${item.subject}</span>
-        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-500">${item.year}</span>
-      `;
-
-      updateDetailActionButtons(item);
-      renderDetailComments(item);
-      navigateTo('detail');
-    }
-
-    function goBackFromDetail() {
-      navigateTo(previousScreen || 'home');
-    }
-
-    function updateDetailActionButtons(item) {
-      const voteBtn = document.getElementById('detail-vote-btn');
-      const voteText = document.getElementById('detail-vote-text');
-      voteText.textContent = `${item.votes} votos`;
-
-      if (item.voted) {
-        voteBtn.className = 'flex-1 py-3 px-4 rounded-2xl border-2 border-isep-orange bg-isep-orange text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-md shadow-orange-500/25';
-      } else {
-        voteBtn.className = 'flex-1 py-3 px-4 rounded-2xl border-2 border-isep-dark bg-white text-isep-dark font-bold text-xs flex items-center justify-center gap-2 hover:border-isep-orange hover:text-isep-orange transition active:scale-95 shadow-sm';
-      }
-
-      const saveBtn = document.getElementById('detail-save-btn');
-      const saveText = document.getElementById('detail-save-text');
-      saveText.textContent = item.saved ? 'Guardado' : 'Guardar';
-
-      if (item.saved) {
-        saveBtn.className = 'flex-1 py-3 px-4 rounded-2xl border border-orange-300 bg-orange-50 text-isep-terracotta font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-sm';
-      } else {
-        saveBtn.className = 'flex-1 py-3 px-4 rounded-2xl border border-slate-200 bg-white text-isep-dark font-bold text-xs flex items-center justify-center gap-2 hover:border-orange-300 transition active:scale-95 shadow-sm';
-      }
-    }
-
-    function toggleDetailVote() {
-      const item = resourcesData.find(r => r.id === currentDetailId);
-      if (!item) return;
-      item.voted = !item.voted;
-      item.votes += item.voted ? 1 : -1;
-      updateDetailActionButtons(item);
-      showToast(item.voted ? 'Adicionaste o teu voto!' : 'Voto removido.', 'info');
-    }
-
-    function toggleDetailSave() {
-      const item = resourcesData.find(r => r.id === currentDetailId);
-      if (!item) return;
-      item.saved = !item.saved;
-      profileStats.saved += item.saved ? 1 : -1;
-      updateDetailActionButtons(item);
-      showToast(item.saved ? 'Guardado na tua Biblioteca!' : 'Removido da Biblioteca.', item.saved ? 'success' : 'info');
-    }
-
-    function simulateDownload() {
-      const item = resourcesData.find(r => r.id === currentDetailId);
-      showToast(`A transferir ${item ? item.fileName : 'documento.pdf'}...`, 'success');
-    }
-
-    function renderDetailComments(item) {
-      document.getElementById('detail-comments-count').textContent = item.comments.length;
-      const list = document.getElementById('detail-comments-list');
-
-      if (item.comments.length === 0) {
-        list.innerHTML = `<p class="text-xs text-slate-400 italic py-2">Ainda sem comentários. Sê o primeiro a comentar!</p>`;
-        return;
-      }
-
-      list.innerHTML = item.comments.map(c => `
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs flex items-start gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-slate-100 text-isep-dark font-bold text-xs flex items-center justify-center shrink-0">
-            ${c.initials}
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-xs font-bold text-isep-dark">${c.author}</p>
-            <p class="text-xs text-slate-600 leading-relaxed mt-0.5">${c.text}</p>
+      container.innerHTML = `
+        <div class="doc-preview-box" id="docPreviewTrigger" title="Clique para abrir pré-visualização">
+          <div class="doc-bar-accent"></div>
+          <div class="doc-skeleton-line w-90"></div>
+          <div class="doc-skeleton-line w-75"></div>
+          <div class="doc-skeleton-line w-85"></div>
+          <div class="doc-skeleton-line w-60"></div>
+          <div style="font-size: 0.76rem; color: var(--isep-orange-dark); font-weight: 700; margin-top: 6px;">
+            Clique para ampliar pré-visualização (${doc.fileInfo})
           </div>
         </div>
-      `).join('');
+
+        <div style="margin-top: 12px;">
+          <span class="tag-type">${doc.type}</span>
+          <h2 style="font-size: 1.2rem; font-weight: 800; margin-top: 8px;">${doc.title}</h2>
+          <p style="font-size: 0.88rem; color: var(--isep-slate-soft); margin-top: 4px;">${doc.subtitle}</p>
+          <div style="font-size: 0.78rem; color: var(--isep-muted); margin-top: 6px;">
+            Partilhado por <strong>${doc.author}</strong> ${doc.timeAgo} · ${doc.uc} (${doc.year}) · ${doc.fileInfo}
+          </div>
+        </div>
+
+        <div class="doc-actions-row" style="margin-top: 12px;">
+          <button type="button" class="action-tile ${doc.voted ? "active" : ""}" id="detailVoteBtn">
+            ↑ ${doc.votes} votos
+          </button>
+          <button type="button" class="action-tile ${doc.saved ? "active" : ""}" id="detailSaveBtn">
+            ${doc.saved ? "Guardado" : "Guardar"}
+          </button>
+          <button type="button" class="action-tile" id="detailDownloadBtn">
+            ↓ Transferir
+          </button>
+        </div>
+
+        <div class="comments-box" style="margin-top: 14px;">
+          <div class="section-heading">Comentários · ${doc.comments.length}</div>
+          <div id="commentsList" style="display: flex; flex-direction: column; gap: 8px;">${commentsHtml}</div>
+          <form id="commentForm" style="display: flex; gap: 8px; margin-top: 4px;">
+            <input type="text" id="commentInput" class="form-control" placeholder="Escreve um comentário..." required />
+            <button type="submit" class="btn-primary" style="width: auto; padding: 10px 14px;">Enviar</button>
+          </form>
+        </div>
+      `;
+
+      document.getElementById("docPreviewTrigger").addEventListener("click", () => openPreviewModal(doc));
+      document.getElementById("detailVoteBtn").addEventListener("click", () => toggleVote(doc.id));
+      document.getElementById("detailSaveBtn").addEventListener("click", () => toggleSave(doc.id));
+      document.getElementById("detailDownloadBtn").addEventListener("click", () => {
+        showToast(`A transferir: ${doc.title}`);
+      });
+
+      document.getElementById("commentForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("commentInput");
+        const text = input.value.trim();
+        if (!text) return;
+        doc.comments.push({ author: state.user.name, text });
+        input.value = "";
+        renderDetail();
+        showToast("Comentário adicionado");
+      });
     }
 
-    function addComment(e) {
+    function renderLibrary() {
+      const foldersEl = document.getElementById("libraryFolders");
+      const savedListEl = document.getElementById("librarySavedList");
+      const clearBtn = document.getElementById("btnClearFolderFilter");
+      const sectionTitle = document.getElementById("librarySectionTitle");
+
+      const folders = [
+        { name: "Programação em Java", baseCount: 5 },
+        { name: "Análise Matemática", baseCount: 4 },
+        { name: "Álgebra Linear", baseCount: 3 },
+        { name: "Matrizes e equações matriciais", baseCount: 2 }
+      ];
+
+      foldersEl.innerHTML = "";
+      folders.forEach((folder) => {
+        const extraSaved = state.resources.filter((r) => {
+          if (!r.saved) return false;
+          if (folder.name === "Matrizes e equações matriciais") {
+            return r.title.toLowerCase().includes("matriz") || r.subtitle.toLowerCase().includes("matriz");
+          }
+          return r.uc === folder.name;
+        }).length;
+
+        const totalDisplay = Math.max(folder.baseCount, extraSaved);
+        const card = document.createElement("div");
+        card.className = `folder-card ${state.selectedFolder === folder.name ? "active" : ""}`;
+        card.innerHTML = `
+          <div class="folder-title">${folder.name}</div>
+          <div class="folder-count">${totalDisplay} recursos</div>
+        `;
+        card.addEventListener("click", () => {
+          state.selectedFolder = state.selectedFolder === folder.name ? null : folder.name;
+          renderLibrary();
+        });
+        foldersEl.appendChild(card);
+      });
+
+      const savedDocs = state.resources.filter((r) => {
+        if (!r.saved) return false;
+        if (!state.selectedFolder) return true;
+        if (state.selectedFolder === "Matrizes e equações matriciais") {
+          return r.title.toLowerCase().includes("matriz") || r.subtitle.toLowerCase().includes("matriz");
+        }
+        return r.uc === state.selectedFolder;
+      });
+
+      if (state.selectedFolder) {
+        sectionTitle.textContent = state.selectedFolder;
+        clearBtn.style.display = "inline-block";
+      } else {
+        sectionTitle.textContent = "Guardados recentemente";
+        clearBtn.style.display = "none";
+      }
+
+      savedListEl.innerHTML = "";
+      if (!savedDocs.length) {
+        savedListEl.innerHTML = `<div style="font-size: 0.85rem; color: var(--isep-muted);">Sem recursos guardados nesta pasta.</div>`;
+        return;
+      }
+
+      savedDocs.forEach((doc) => savedListEl.appendChild(createResourceCard(doc)));
+    }
+
+    function renderProfile() {
+      document.getElementById("statShared").textContent = state.user.sharedCount;
+      document.getElementById("statVotes").textContent = state.user.receivedVotes;
+      document.getElementById("statSaved").textContent = state.user.savedTotalDisplay;
+
+      const contribEl = document.getElementById("profileContributionsList");
+      contribEl.innerHTML = "";
+      const mine = state.resources.filter((r) => r.isUserContribution);
+      mine.forEach((doc) => contribEl.appendChild(createResourceCard(doc)));
+    }
+
+    function renderCurrentScreen() {
+      switch (state.currentScreen) {
+        case "home":
+          renderHome();
+          break;
+        case "explore":
+          renderExplore();
+          break;
+        case "detail":
+          renderDetail();
+          break;
+        case "library":
+          renderLibrary();
+          break;
+        case "profile":
+          renderProfile();
+          break;
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const input = document.getElementById('new-comment-input');
-      const text = input.value.trim();
-      if (!text) return;
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const errorEl = document.getElementById("loginError");
+      if (!email.endsWith("@isep.ipp.pt")) {
+        errorEl.textContent = "Utiliza o teu e-mail institucional (@isep.ipp.pt).";
+        return;
+      }
+      errorEl.textContent = "";
+      navigateTo("home");
+      showToast("Sessão iniciada no StudyHub ISEP");
+    });
 
-      const item = resourcesData.find(r => r.id === currentDetailId);
-      if (!item) return;
+    document.getElementById("btnQuickEnter").addEventListener("click", () => {
+      navigateTo("home");
+    });
 
-      item.comments.push({
-        author: 'Diogo Morais',
-        initials: 'DM',
-        text
+    document.getElementById("btnToggleWidth").addEventListener("click", () => {
+      const frame = document.getElementById("appFrame");
+      const toolbar = document.getElementById("demoToolbar");
+      const expanded = frame.classList.toggle("expanded");
+      toolbar.classList.toggle("full-width", expanded);
+      document.getElementById("btnToggleWidth").textContent = expanded ? "Vista Móvel" : "Expandir";
+    });
+
+    document.querySelectorAll("[data-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => navigateTo(btn.dataset.nav));
+    });
+
+    document.getElementById("btnBackFromDetail").addEventListener("click", () => {
+      navigateTo(state.previousScreen || "home");
+    });
+
+    document.querySelectorAll("#homeCategoryChips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#homeCategoryChips .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        state.homeCategory = chip.dataset.cat;
+        renderHome();
       });
+    });
 
-      input.value = '';
-      renderDetailComments(item);
-      showToast('Comentário publicado!', 'success');
-    }
-
-    function openPdfModal() {
-      const item = resourcesData.find(r => r.id === currentDetailId);
-      if (!item) return;
-      document.getElementById('modal-pdf-title').textContent = item.fileName;
-      document.getElementById('modal-doc-heading').textContent = item.title;
-      document.getElementById('pdf-modal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closePdfModal() {
-      document.getElementById('pdf-modal').classList.add('hidden');
-    }
-
-    // ==================== SCREEN 5: PARTILHAR RECURSO ====================
-    function handleFileSelect(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      shareState.selectedFileName = file.name;
-      document.getElementById('selected-file-label').textContent = file.name;
-      document.getElementById('selected-file-sub').textContent = `${(file.size / 1024).toFixed(0)} KB · Pronto a publicar`;
-      document.getElementById('dropzone-box').classList.add('border-isep-orange', 'bg-orange-100/60');
-    }
-
-    function selectShareYear(yearVal) {
-      shareState.year = yearVal;
-      document.querySelectorAll('.share-year-btn').forEach(btn => {
-        const active = btn.getAttribute('data-year') === yearVal;
-        btn.className = active
-          ? 'share-year-btn py-2.5 rounded-xl text-xs font-bold bg-isep-orange text-white shadow-sm transition'
-          : 'share-year-btn py-2.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 transition';
+    document.querySelectorAll("#exploreTypeChips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#exploreTypeChips .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        state.exploreType = chip.dataset.type;
+        renderExplore();
       });
-    }
+    });
 
-    function selectShareType(typeVal) {
-      shareState.type = typeVal;
-      document.querySelectorAll('.share-type-btn').forEach(btn => {
-        const active = btn.getAttribute('data-type') === typeVal;
-        btn.className = active
-          ? 'share-type-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-isep-orange text-white shadow-sm transition'
-          : 'share-type-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 transition';
-      });
-    }
+    ["exploreSearch", "filterYear", "filterUC", "sortSelect"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderExplore);
+      document.getElementById(id).addEventListener("change", renderExplore);
+    });
 
-    function handlePublishResource(e) {
+    document.getElementById("shareForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const titleInput = document.getElementById('share-title');
-      const subjectSelect = document.getElementById('share-subject');
-      const title = titleInput.value.trim();
-      if (!title) return;
+      const title = document.getElementById("shareTitle").value.trim();
+      const year = document.getElementById("shareYear").value;
+      const type = document.getElementById("shareType").value;
+      const uc = document.getElementById("shareUC").value;
+      const desc = document.getElementById("shareDesc").value.trim() || `${type} partilhado de ${uc}`;
+      const fileInput = document.getElementById("shareFile");
+      const fileName = fileInput.files[0] ? fileInput.files[0].name : "Documento.pdf";
 
-      const newResource = {
-        id: Date.now(),
-        type: shareState.type,
-        subject: subjectSelect.value,
-        year: shareState.year,
-        title: title,
-        description: `Material partilhado por Diogo Morais para a unidade curricular de ${subjectSelect.value} (${shareState.year}).`,
-        author: 'Diogo Morais',
-        initials: 'DM',
-        timeAgo: 'agora mesmo',
-        timestamp: 200,
+      const newDoc = {
+        id: `doc-${Date.now()}`,
+        title,
+        subtitle: desc,
+        uc,
+        year,
+        type,
+        author: state.user.name,
+        initials: state.user.initials,
+        timeAgo: "agora mesmo",
+        fileInfo: fileName,
         votes: 1,
         voted: true,
-        saved: false,
-        isMine: true,
-        featuredHome: true,
-        isNew: true,
-        format: 'PDF',
-        pages: 4,
-        fileName: shareState.selectedFileName || `${title.toLowerCase().replace(/\s+/g, '_')}.pdf`,
+        saved: true,
+        isUserContribution: true,
         comments: []
       };
 
-      resourcesData.unshift(newResource);
-      profileStats.shared += 1;
-      profileStats.votes += 1;
+      state.resources.unshift(newDoc);
+      state.user.sharedCount += 1;
+      state.user.receivedVotes += 1;
+      state.user.savedTotalDisplay += 1;
 
-      // Reset form
-      titleInput.value = '';
-      shareState.selectedFileName = '';
-      document.getElementById('selected-file-label').textContent = 'Escolher ficheiro';
-      document.getElementById('selected-file-sub').textContent = 'PDF, DOCX ou imagem (máx. 25 MB)';
-      document.getElementById('dropzone-box').classList.remove('border-isep-orange', 'bg-orange-100/60');
+      e.target.reset();
+      navigateTo("home");
+      showToast("Recurso publicado com sucesso");
+    });
 
-      showToast('Recurso publicado com sucesso no StudyHub ISEP!', 'success');
-      navigateTo('home');
+    document.getElementById("btnClearFolderFilter").addEventListener("click", () => {
+      state.selectedFolder = null;
+      renderLibrary();
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      navigateTo("login");
+      showToast("Sessão terminada");
+    });
+
+    function closeModal() {
+      document.getElementById("previewModal").classList.remove("open");
     }
 
-    // ==================== SCREEN 6: BIBLIOTECA ====================
-    function renderLibrary() {
-      const savedItems = resourcesData.filter(r => r.saved);
-      document.getElementById('library-saved-count').textContent = `${savedItems.length} ${savedItems.length === 1 ? 'item' : 'itens'}`;
-
-      const listEl = document.getElementById('library-saved-list');
-      if (savedItems.length === 0) {
-        listEl.innerHTML = `
-          <div class="bg-white rounded-3xl p-6 text-center border border-slate-100">
-            <p class="text-xs font-bold text-slate-600">Ainda não tens documentos guardados.</p>
-            <p class="text-[11px] text-slate-400 mt-1">Abre qualquer apontamento e carrega em "Guardar".</p>
-          </div>`;
-        return;
-      }
-
-      listEl.innerHTML = savedItems.map(item => `
-        <article onclick="openDetail(${item.id})" class="bg-white rounded-2xl p-4 border border-slate-100 shadow-card hover:border-orange-300 transition cursor-pointer flex items-center justify-between gap-3 group">
-          <div class="min-w-0 flex-1">
-            <h3 class="text-sm font-extrabold text-isep-dark group-hover:text-isep-orange transition truncate">
-              ${item.title}
-            </h3>
-            <div class="flex items-center gap-2 mt-1">
-              <span class="text-[11px] font-semibold text-slate-500">${item.subject}</span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${getTypeBadgeClasses(item.type)}">${item.type}</span>
-            </div>
-          </div>
-          <div class="w-8 h-8 rounded-xl bg-orange-50 text-isep-orange flex items-center justify-center shrink-0">
-            <i data-lucide="bookmark-check" class="w-4 h-4"></i>
-          </div>
-        </article>
-      `).join('');
-
-      lucide.createIcons();
-    }
-
-    // ==================== SCREEN 7: PERFIL ====================
-    function renderProfile() {
-      document.getElementById('stat-shared').textContent = profileStats.shared;
-      document.getElementById('stat-votes').textContent = profileStats.votes;
-      document.getElementById('stat-saved').textContent = profileStats.saved;
-
-      const myItems = resourcesData.filter(r => r.isMine);
-      const container = document.getElementById('profile-contributions-list');
-
-      container.innerHTML = myItems.map(item => `
-        <article onclick="openDetail(${item.id})" class="bg-white rounded-2xl p-4 border border-slate-100 shadow-card hover:border-orange-300 transition cursor-pointer flex items-center justify-between gap-3 group">
-          <div class="min-w-0 flex-1">
-            <h3 class="text-sm font-extrabold text-isep-dark group-hover:text-isep-orange transition truncate">
-              ${item.title}
-            </h3>
-            <div class="flex items-center gap-2 mt-1">
-              <span class="text-[11px] font-semibold text-slate-500">${item.subject}</span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${getTypeBadgeClasses(item.type)}">${item.type}</span>
-            </div>
-          </div>
-          <div class="px-2.5 py-1.5 rounded-xl bg-orange-50 text-isep-orange font-extrabold text-xs flex items-center gap-1 shrink-0">
-            <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
-            <span>${item.votes}</span>
-          </div>
-        </article>
-      `).join('');
-
-      lucide.createIcons();
-    }
-
-    // ==================== TOAST NOTIFICATION SYSTEM ====================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-
-      const colors = type === 'success'
-        ? 'bg-isep-dark text-white border-l-4 border-isep-orange'
-        : type === 'error'
-          ? 'bg-red-900 text-white border-l-4 border-red-400'
-          : 'bg-isep-dark text-white border-l-4 border-isep-amber';
-
-      toast.className = `${colors} px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 animate-screen`;
-      toast.innerHTML = `
-        <span class="w-2 h-2 rounded-full bg-isep-orange shrink-0"></span>
-        <span>${message}</span>
-      `;
-
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-6px)';
-        toast.style.transition = 'all 0.2s ease';
-        setTimeout(() => toast.remove(), 220);
-      }, 2600);
-    }
+    document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+    document.getElementById("btnCloseModalBottom").addEventListener("click", closeModal);
+    document.getElementById("previewModal").addEventListener("click", (e) => {
+      if (e.target.id === "previewModal") closeModal();
+    });
   </script>
 </body>
+</html>
 </html>
