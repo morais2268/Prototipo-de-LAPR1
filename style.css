@@ -331,9 +331,14 @@ body {
 /* Chips / Filtros */
 .chip-row {
   display: flex;
+  align-items: center;
   gap: 8px;
+  min-height: 40px;
+  height: 40px;
   overflow-x: auto;
-  padding: 2px 0 4px;
+  overflow-y: hidden;
+  padding: 2px 0;
+  flex-shrink: 0;
   scrollbar-width: none;
 }
 
@@ -342,10 +347,15 @@ body {
 }
 
 .chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  line-height: 1;
   border: 1.5px solid var(--border-light);
   background: #ffffff;
   color: var(--isep-slate-soft);
-  padding: 7px 14px;
+  padding: 0 14px;
   border-radius: var(--radius-full);
   font-size: 0.82rem;
   font-weight: 700;
@@ -360,7 +370,6 @@ body {
   border-color: var(--isep-orange);
   color: #ffffff;
 }
-
 /* Cartões de recursos */
 .resource-list {
   display: flex;
